@@ -1,0 +1,28 @@
+{
+  "name": "client-backup-service",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Daily incremental backups of client R2 buckets and Neon databases into your own R2 bucket, with a web dashboard.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning src/index.js",
+    "dev": "node --disable-warning=ExperimentalWarning --watch src/index.js",
+    "init": "node scripts/init-env.mjs",
+    "test": "node --disable-warning=ExperimentalWarning --test test/*.test.js",
+    "demo": "node scripts/dev-emulator.mjs"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1186.0",
+    "@aws-sdk/lib-storage": "^3.1186.0",
+    "@aws-sdk/s3-request-presigner": "^3.1186.0",
+    "express": "^5.3.0",
+    "node-cron": "^4.6.0",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "s3rver": "^3.7.1"
+  }
+}

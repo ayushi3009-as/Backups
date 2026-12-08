@@ -1,0 +1,43 @@
+# Start:   docker compose up -d --build
+# Logs:    docker compose logs -f backup
+# Update:  git pull (or copy new files) && docker compose up -d --build
+services:
+  backup:
+    build: .
+    container_name: client-backup
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATA_DIR: /data
+      PORT: "3000"
+    volumes:
+      - backup-data:/data          # the state database lives here — keep this volume!
+    # Reachable only from this machine by default. Put it behind HTTPS (see README) before exposing it.
+    ports:
+      - "127.0.0.1:3000:3000"
+    mem_limit: 1g
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+  # Optional: automatic HTTPS with a free certificate.
+  #   1. Point a DNS record (e.g. backups.yourdomain.com) at this server
+  #   2. Put DOMAIN=backups.yourdomain.com and TRUST_PROXY=1 in .env
+  #   3. docker compose --profile https up -d
+  caddy:
+    image: caddy:2
+    profiles: ["https"]
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    depends_on: [backup]
+
+volumes:
+  backup-data:
+  caddy-data:
